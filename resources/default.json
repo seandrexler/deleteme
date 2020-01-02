@@ -1,0 +1,176 @@
+{
+    "devices": {
+        "breakers":[
+            {
+                "v": 8038,
+                "deviceInfo": {
+                    "mrid": "62d73f75-5c66-420d-81af-4267585c3e1e",
+                    "name": "b"
+                }
+            }
+        ],
+        "caps":[
+            {
+                "vars": -300000,
+                "deviceInfo": {
+                    "mrid": "ad334610-5655-482b-8cd3-f1a5cb54aa48",
+                    "name": "c"
+                }
+            }
+        ],
+        "ess":[
+            {
+                "watts": -1000000,
+                "vars": -200000,
+                "maxVa": 600000,
+                "deviceInfo": {
+                    "mrid": "a557f914-1770-402f-b418-552acde5277d",
+                    "name": "ess"
+                }
+            }
+        ],
+        "junctions":[
+            { "id": "j1" },
+            { "id": "j2" },
+            { "id": "j3" },
+            { "id": "j4" },
+            { "id": "j5" }
+        ],
+        "pumps":[
+            {
+                "watts": 960000,
+                "vars": 280000,
+                "deviceInfo": {
+                    "mrid": "c8db06d5-94e5-4b88-a430-a0db4a2fee6e",
+                    "name": "pump"
+                }
+            }
+        ],
+        "reclosers":[
+            {
+                "closed": 1,
+                "deviceInfo": {
+                    "mrid": "6fb24895-b365-45bb-954a-055449bd9d56",
+                    "name": "r1"
+                }
+            },
+            {
+                "closed": 0,
+                "deviceInfo": {
+                    "mrid": "4574d270-e9a3-42ab-a3cf-1ae06d063b83",
+                    "name": "r2"
+                }
+            },
+            {
+                "closed": 0,
+                "deviceInfo": {
+                    "mrid": "dca22982-f31a-487b-9bcd-bfaf95169103",
+                    "name": "r3"
+                }
+            },
+            {
+                "closed": 0,
+                "deviceInfo": {
+                    "mrid": "2a8194c5-4b81-4cc1-a121-77fe51b2b163",
+                    "name": "r4"
+                }
+            },
+            {
+                "closed": 0,
+                "deviceInfo": {
+                    "mrid": "ad532730-dfc4-4274-a7df-0b81bd97fb1c",
+                    "name": "r5"
+                }
+            }
+        ],
+        "regulators":[
+            {
+                "spv": 7700,
+                "step": 0,
+                "deviceInfo": {
+                    "mrid": "28c0c3be-8f2e-4bea-bd21-2a9b62f7fbd4",
+                    "name": "vr"
+                }
+            }
+        ],
+        "solar":[
+            {
+                "watts": -100000,
+                "vars": 0,
+                "maxVa": 100000,
+                "deviceInfo": {
+                    "mrid": "1509f3de-2ab6-403a-ac30-901463df8308",
+                    "name": "solar"
+                }
+            }
+        ],
+        "switches":[
+            {
+                "closed": 1,
+                "deviceInfo": {
+                    "mrid": "b1723127-44cb-4df5-87d7-b794519a7943",
+                    "name": "a1"
+                }
+            },
+            {
+                "closed": 1,
+                "deviceInfo": {
+                    "mrid": "925f712b-9151-4293-8569-6d7756671791",
+                    "name": "a2"
+                }
+            },
+            {
+                "closed": 1,
+                "deviceInfo": {
+                    "mrid": "7de6843b-6e5d-4cda-a27a-45d2a9a2ccb0",
+                    "name": "a3"
+                }
+            }
+        ]
+    },
+    "segments":[
+        { "id": "s1", "watts": 0, "vars": 0, "r": 0.01 },
+        { "id": "s2", "watts": 100000, "vars": 1210000, "r": 0.036 },
+        { "id": "s3", "watts": 3500000, "vars": 200000, "r": 0.07 },
+        { "id": "s4", "watts": 1030000, "vars": 10000, "r": 0.175 },
+        { "id": "s5", "watts": 100000, "vars": 0, "r": 0.07 },
+        { "id": "s6", "watts": 2900000, "vars": 530000, "r": 0.245 },
+        { "id": "s7", "watts": 2670000, "vars": 450000, "r": 0.31 },
+        { "id": "s8", "watts": 1890000, "vars": 123000, "r": 0.17 },
+        { "id": "s9", "watts": 390000, "vars": 20000, "r": 0.05 },
+        { "id": "s10", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s11", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s12", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s13", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s14", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s15", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s16", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s17", "watts": 0, "vars": 0, "r": 0.07 },
+        { "id": "s18", "watts": 0, "vars": 0, "r": 0.07 }
+    ],
+    "connections":[
+        {"d1": "62d73f75-5c66-420d-81af-4267585c3e1e", "d2": "28c0c3be-8f2e-4bea-bd21-2a9b62f7fbd4", "seg":"s1"},
+        {"d1": "28c0c3be-8f2e-4bea-bd21-2a9b62f7fbd4", "d2": "b1723127-44cb-4df5-87d7-b794519a7943", "seg":"s2"},
+        {"d1": "b1723127-44cb-4df5-87d7-b794519a7943", "d2": "j1", "seg":"s3"},
+        {"d1": "j1", "d2": "ad334610-5655-482b-8cd3-f1a5cb54aa48", "seg":"s4"},
+        {"d1": "j1", "d2": "925f712b-9151-4293-8569-6d7756671791", "seg":"s5"},
+        {"d1": "925f712b-9151-4293-8569-6d7756671791", "d2": "j2", "seg":"s6"},
+        {"d1": "j2", "d2": "ad532730-dfc4-4274-a7df-0b81bd97fb1c", "seg":"s7"},
+        {"d1": "ad532730-dfc4-4274-a7df-0b81bd97fb1c", "d2": "a557f914-1770-402f-b418-552acde5277d", "seg":"s8"},
+        {"d1": "j2", "d2": "6fb24895-b365-45bb-954a-055449bd9d56", "seg":"s9"},
+        {"d1": "6fb24895-b365-45bb-954a-055449bd9d56", "d2": "j3", "seg":"s10"},
+        {"d1": "j3", "d2": "4574d270-e9a3-42ab-a3cf-1ae06d063b83", "seg":"s11"},
+        {"d1": "4574d270-e9a3-42ab-a3cf-1ae06d063b83", "d2": "1509f3de-2ab6-403a-ac30-901463df8308", "seg":"s12"},
+        {"d1": "j3", "d2": "j4", "seg":"s13"},
+        {"d1": "j4", "d2": "j5", "seg":"s14"},
+        {"d1": "j5", "d2": "2a8194c5-4b81-4cc1-a121-77fe51b2b163", "seg":"s15"},
+        {"d1": "j5", "d2": "c8db06d5-94e5-4b88-a430-a0db4a2fee6e", "seg":"s16"},
+        {"d1": "j4", "d2": "7de6843b-6e5d-4cda-a27a-45d2a9a2ccb0", "seg":"s17"},
+        {"d1": "7de6843b-6e5d-4cda-a27a-45d2a9a2ccb0", "d2": "dca22982-f31a-487b-9bcd-bfaf95169103", "seg":"s18"}
+    ],
+    "variance":{
+        "enabled": false,
+        "stepValue": 5,
+        "maxValue": 30
+    }
+}

@@ -1,0 +1,16 @@
+[submodule "lib/nats"]
+	path = lib/nats
+	url = https://github.com/nats-io/nats.c.git
+[submodule "lib/protobuf-c"]
+	path = lib/protobuf-c
+	url = https://github.com/protobuf-c/protobuf-c.git
+[submodule "lib/rapidjson"]
+	path = lib/rapidjson
+	url = https://github.com/Tencent/rapidjson.git
+[submodule "lib/nats-interface"]
+	path = lib/nats-interface
+	url = https://gitlab.com/OES_OpenDSP/nats-interface.git
+[submodule "lib/openfmb-ops-protobuf"]
+	path = lib/openfmb-ops-protobuf
+	url = https://gitlab.com/openfmb/psm/ops/protobuf/openfmb-ops-protobuf.git
+	branch = shuntmodule-test
