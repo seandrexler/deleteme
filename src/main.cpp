@@ -7,9 +7,27 @@
 #include <unistd.h>
 
 #include "breakermodule.pb.h"
+#include "switchmodule.pb.h"
 
 #include "rapidjson/document.h"
 #include <natsClient.h>
+#include <sstream>
+#include <vector>
+
+////////////////////////////////////////
+///////////////// ENUMS ////////////////
+////////////////////////////////////////
+enum DevFamily {
+    DevFamily_Begin = 0,
+    DevFamily_Breaker = DevFamily_Begin,
+    DevFamily_Switch,
+    DevFamily_End
+};
+
+static std::string DEVICES[] = {
+    "Breaker",
+    "Switch"
+};
 
 ////////////////////////////////////////////////////////////
 ///////////////////////// VARIABLES ////////////////////////
@@ -52,36 +70,84 @@ void createNatsClient()
     }
 }
 
-void sendCommand()
+int getDevFamily()
 {
-    int devFamily = 0;
-    while (devFamily < 1 || devFamily > 2)
+    int ret = DevFamily_End;
+    while (ret < DevFamily_Begin || ret >= DevFamily_End)
     {
-        std::cout<< "Select device family:\n"
-            << "\t1) Breaker\n"
-            << "\t2) Exit\n\n"
-            << "\tSelection: ";
+        std::cout<< "Select device family:\n";
+        for (int i = DevFamily_Begin; i < DevFamily_End; i++)
+        {
+            std::cout<< "\t" << i << ") " << DEVICES[i] << "\n";
+        }
+        std::cout<< "\n\tSelection: ";
             
-        std::cin>> devFamily;
-        if (devFamily < 1 || devFamily > 2)
+        std::cin>> ret;
+        if (ret < DevFamily_Begin || ret >= DevFamily_End)
         {
             std::cout<< "Invalid entry\n\n";
         }
     }
 
-    // quit out.
-    if (devFamily == 2)
+    return ret;
+}
+
+std::string getMrid(int devFamily)
+{
+    // quick outs.
+    switch (devFamily)
     {
-        return;
+        case DevFamily_Breaker:
+            return "62d73f75-5c66-420d-81af-4267585c3e1e";
+            break;
+
+        default:
+            break;
+    }
+    
+    // populate available mrids.
+    std::vector<std::string> mrids;
+    std::string ret = "";
+    switch (devFamily)
+    {
+        case DevFamily_Switch:
+            mrids.push_back("925f712b-9151-4293-8569-6d7756671791");
+            mrids.push_back("b1723127-44cb-4df5-87d7-b794519a7943");
+            break;
+
+        default:
+            return ret;
     }
 
+    while (ret == "")
+    {
+        int selection = 0;
+        std::cout<< "\nSelect one of the following:\n";
+        for (int i = 0; i < mrids.size(); i++)
+        {
+            std::cout<< "\t" << i << ") " << mrids[i] << "\n";
+        }
+        std::cout<< "\n\tSelection: ";
+
+        std::cin>> selection;
+        if (selection >= 0 && selection < mrids.size())
+        {
+            ret = mrids[selection];
+        }
+    }
+
+    return ret;
+}
+
+void sendMessage(int devFamily, std::string mrid)
+{
     int closedInput = -1;
     while (closedInput < 0 || closedInput > 1)
     {
         std::cout<< "\nSet open or closed:\n"
             << "\t0) Open\n"
-            << "\t1) Closed\n\n"
-            << "\tSelection: ";
+            << "\t1) Closed\n"
+            << "\n\tSelection: ";
             
         std::cin>> closedInput;
         if (closedInput < 0 || closedInput > 1)
@@ -91,39 +157,63 @@ void sendCommand()
     }
     bool closed = closedInput == 1;
 
-    if (devFamily == 1) // breaker
+    // create the message
+    std::unique_ptr<google::protobuf::Message> message;
+    commonmodule::MessageInfo *messageInfo;
+    commonmodule::ConductingEquipment *conductingEquipment;
+    std::string topicPrefix = "";
+    if (devFamily == DevFamily_Breaker)
     {
-        std::unique_ptr<google::protobuf::Message> message = std::make_unique<breakermodule::BreakerDiscreteControlProfile>();
+        topicPrefix = "openfmb.breakermodule.BreakerDiscreteControlProfile";
+
+        message = std::make_unique<breakermodule::BreakerDiscreteControlProfile>();
         auto profile = (breakermodule::BreakerDiscreteControlProfile *)message.get();
 
+        conductingEquipment = profile->mutable_breaker()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
         profile->mutable_breakerdiscretecontrol()->mutable_breakerdiscretecontrolxcbr()->mutable_pos()->set_ctlval(closed);
+    }
+    else if (devFamily == DevFamily_Switch)
+    {
+        topicPrefix = "openfmb.switchmodule.SwitchDiscreteControlProfile";
 
-        auto ceModule = profile->mutable_breaker()->mutable_conductingequipment();
-        ceModule->set_mrid("62d73f75-5c66-420d-81af-4267585c3e1e");
-        ceModule->mutable_namedobject()->mutable_name()->set_value("dtech_breaker");
+        message = std::make_unique<switchmodule::SwitchDiscreteControlProfile>();
+        auto profile = (switchmodule::SwitchDiscreteControlProfile *)message.get();
 
-        auto miModule = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+        conductingEquipment = profile->mutable_protectedswitch()->mutable_conductingequipment();
 
-        // set the time.
-        auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        auto s = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        auto ts = miModule->mutable_messagetimestamp();
-        ts->set_seconds(s);
-        ts->set_fraction((( ns / (1000000000)) * (2 ^ 32)));
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
 
-        // set the mRid of the identified object.
-        miModule->mutable_identifiedobject()->mutable_mrid()->set_value("1f537702-8211-4dae-be2a-d014bf11a2b2");
+        profile->mutable_switchdiscretecontrol()->mutable_switchdiscretecontrolxswi()->mutable_pos()->set_ctlval(closed);
+    }
 
-        // send the message.
-        auto size = message->ByteSize();
-        std::unique_ptr<char[]> data(new char[size]);
-        message->SerializeToArray(&data[0], size);
-        auto status = _nats->publishMessage("openfmb.breakermodule.BreakerDiscreteControlProfile.62d73f75-5c66-420d-81af-4267585c3e1e", data.get(), size);
+    // set values in conducting equipment.
+    conductingEquipment->set_mrid(mrid);
 
-        if (status != NATS_OK)
-        {
-            std::cout<< "Bad status: " << status << "\n\n";
-        }
+    // populate the message info.
+    auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    auto s = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    auto ts = messageInfo->mutable_messagetimestamp();
+    ts->set_seconds(s);
+    ts->set_fraction((( ns / (1000000000)) * (2 ^ 32)));
+    messageInfo->mutable_identifiedobject()->mutable_mrid()->set_value("1f537702-8211-4dae-be2a-d014bf11a2b2");
+
+    // get the topic that will need to be sent.
+    std::ostringstream ss;
+    ss<< topicPrefix << "." << mrid;
+
+    // send the message.
+    auto size = message->ByteSize();
+    std::unique_ptr<char[]> data(new char[size]);
+    message->SerializeToArray(&data[0], size);
+    auto status = _nats->publishMessage(ss.str(), data.get(), size);
+
+    // verify that the data sent was handled appropriately.
+    if (status != NATS_OK)
+    {
+        std::cout<< "Bad status: " << status << "\n\n";
     }
 }
 
@@ -143,7 +233,9 @@ int main(int argc, char **argv)
         return -1;
     }
 
-    sendCommand();
+    auto devFamily = getDevFamily();
+    auto mrid = getMrid(devFamily);
+    sendMessage(devFamily, mrid);
 
     _nats->destroy();
     return 0;
