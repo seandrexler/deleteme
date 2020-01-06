@@ -7,6 +7,12 @@
 #include <unistd.h>
 
 #include "breakermodule.pb.h"
+#include "essmodule.pb.h"
+#include "loadmodule.pb.h"
+#include "reclosermodule.pb.h"
+#include "regulatormodule.pb.h"
+#include "shuntmodule.pb.h"
+#include "solarmodule.pb.h"
 #include "switchmodule.pb.h"
 
 #include "rapidjson/document.h"
@@ -20,12 +26,24 @@
 enum DevFamily {
     DevFamily_Begin = 0,
     DevFamily_Breaker = DevFamily_Begin,
+    DevFamily_Ess,
+    DevFamily_Load,
+    DevFamily_Recloser,
+    DevFamily_Regulator,
+    DevFamily_Shunt,
+    DevFamily_Solar,
     DevFamily_Switch,
     DevFamily_End
 };
 
 static std::string DEVICES[] = {
     "Breaker",
+    "Ess",
+    "Load",
+    "Recloser",
+    "Regulator",
+    "Shunt",
+    "Solar",
     "Switch"
 };
 
@@ -99,7 +117,18 @@ std::string getMrid(int devFamily)
     {
         case DevFamily_Breaker:
             return "62d73f75-5c66-420d-81af-4267585c3e1e";
-            break;
+
+        case DevFamily_Ess:
+            return "a557f914-1770-402f-b418-552acde5277d";
+
+        case DevFamily_Load:
+            return "c8db06d5-94e5-4b88-a430-a0db4a2fee6e";
+
+        case DevFamily_Shunt:
+            return "ad334610-5655-482b-8cd3-f1a5cb54aa48";
+
+        case DevFamily_Solar:
+            return "1509f3de-2ab6-403a-ac30-901463df8308";
 
         default:
             break;
@@ -110,6 +139,18 @@ std::string getMrid(int devFamily)
     std::string ret = "";
     switch (devFamily)
     {
+        case DevFamily_Recloser:
+            mrids.push_back("ad532730-dfc4-4274-a7df-0b81bd97fb1c");
+            mrids.push_back("2a8194c5-4b81-4cc1-a121-77fe51b2b163");
+            mrids.push_back("6fb24895-b365-45bb-954a-055449bd9d56");
+            break;
+
+        case DevFamily_Regulator:
+            mrids.push_back("06858a8c-dc3a-414d-9b74-31a0a9715f6e");
+            mrids.push_back("86cd2185-0e3a-4e8e-8118-edefae74c84f");
+            mrids.push_back("28c0c3be-8f2e-4bea-bd21-2a9b62f7fbd4");
+            break;
+
         case DevFamily_Switch:
             mrids.push_back("925f712b-9151-4293-8569-6d7756671791");
             mrids.push_back("b1723127-44cb-4df5-87d7-b794519a7943");
@@ -174,6 +215,95 @@ void sendMessage(int devFamily, std::string mrid)
         messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
 
         profile->mutable_breakerdiscretecontrol()->mutable_breakerdiscretecontrolxcbr()->mutable_pos()->set_ctlval(closed);
+    }
+    else if (devFamily == DevFamily_Ess)
+    {
+        topicPrefix = "openfmb.essmodule.ESSControlProfile";
+
+        message = std::make_unique<essmodule::ESSControlProfile>();
+        auto profile = (essmodule::ESSControlProfile *)message.get();
+
+        conductingEquipment = profile->mutable_ess()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
+// todo: need to set the control.
+std::cout<< "Needs Implementation\n\n";
+return;
+    }
+    else if (devFamily == DevFamily_Load)
+    {
+        topicPrefix = "openfmb.loadmodule.LoadControlProfile";
+
+        message = std::make_unique<loadmodule::LoadControlProfile>();
+        auto profile = (loadmodule::LoadControlProfile *)message.get();
+
+        conductingEquipment = profile->mutable_energyconsumer()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
+// todo: need to set the control.
+std::cout<< "Needs Implementation\n\n";
+return;
+    }
+    else if (devFamily == DevFamily_Recloser)
+    {
+        topicPrefix = "openfmb.reclosermodule.RecloserControlProfile";
+
+        message = std::make_unique<reclosermodule::RecloserControlProfile>();
+        auto profile = (reclosermodule::RecloserControlProfile *)message.get();
+
+        conductingEquipment = profile->mutable_recloser()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
+// todo: need to set the control.
+std::cout<< "Needs Implementation\n\n";
+return;
+    }
+    else if (devFamily == DevFamily_Regulator)
+    {
+        topicPrefix = "openfmb.regulatormodule.RegulatorControlProfile";
+
+        message = std::make_unique<regulatormodule::RegulatorControlProfile>();
+        auto profile = (regulatormodule::RegulatorControlProfile *)message.get();
+
+        conductingEquipment = profile->mutable_regulatorsystem()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
+// todo: need to set the control.
+std::cout<< "Needs Implementation\n\n";
+return;
+    }
+
+    else if (devFamily == DevFamily_Shunt)
+    {
+        topicPrefix = "openfmb.shuntmodule.ShuntDiscreteControlProfile";
+
+        message = std::make_unique<shuntmodule::ShuntDiscreteControlProfile>();
+        auto profile = (shuntmodule::ShuntDiscreteControlProfile *)message.get();
+
+        conductingEquipment = profile->mutable_shuntsystem()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
+        profile->mutable_shuntcontrol()->mutable_shuntdiscretecontrolzcap()->mutable_pos()->set_ctlval(closed);
+    }
+    else if (devFamily == DevFamily_Solar)
+    {
+        topicPrefix = "openfmb.solarmodule.SolarControlProfile";
+
+        message = std::make_unique<solarmodule::SolarControlProfile>();
+        auto profile = (solarmodule::SolarControlProfile *)message.get();
+
+        conductingEquipment = profile->mutable_solarinverter()->mutable_conductingequipment();
+
+        messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
+
+// todo: need to set the control.
+std::cout<< "Needs Implementation\n\n";
+return;
     }
     else if (devFamily == DevFamily_Switch)
     {
