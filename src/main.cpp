@@ -257,9 +257,8 @@ return;
 
         messageInfo = profile->mutable_controlmessageinfo()->mutable_messageinfo();
 
-// todo: need to set the control.
-std::cout<< "Needs Implementation\n\n";
-return;
+        auto switchPoint = profile->mutable_reclosercontrol()->mutable_reclosercontrolfscc()->mutable_switchcontrolschedulefsch()->mutable_valdcsg()->mutable_crvpts()->Add();
+        switchPoint->mutable_pos()->set_ctlval(closed);
     }
     else if (devFamily == DevFamily_Regulator)
     {
