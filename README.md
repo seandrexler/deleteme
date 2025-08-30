@@ -10,6 +10,15 @@ Change to lib and run the build.sh script. If go libaries are not installed, it 
 
 Back at the root of the project, run the build.sh script. This will create a directory called build and place all binaries and executables inside.
 
+1. ```./installDeps.h```
+1. ```./clean.sh```
+1. ```cd lib```
+1. ```./build.sh```
+1. ```cd ..```
+1. ```./build.sh```
+1. ```cd build```
+1. ```./deleteme```
+
 # Running
 
 If you used the build.sh script in the root, a build directory will be created for you. In there, the executable is openfmb_subscriber. The command line arguements are:

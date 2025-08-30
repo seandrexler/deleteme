@@ -7,6 +7,6 @@ rm -rf lib &&
 mkdir -p lib &&
 cd lib &&
 cmake .. -DNATS_PROTOBUF_LIBRARY=../../protobuf-c/protobuf-c/.libs/libprotobuf-c.so -DNATS_BUILD_EXAMPLES=OFF &&
-make &&
+make $JFLAG &&
 cd .. &&
 echo "NATS LIBRARY COMPLETE"

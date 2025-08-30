@@ -5,5 +5,5 @@
 
 ./autogen.sh &&
 ./configure &&
-make &&
+make $JFLAG &&
 echo "PROTOBUF LIBRARY COMPLETE"

@@ -2,3 +2,7 @@
 build*/
 dynamicLibs/
 *tar.gz
+
+# System Files
+.DS_Store
+Thumbs.db
